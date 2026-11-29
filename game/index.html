@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QUAKEWRIGHT — Build. Shake. Survive.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1d2733; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #eef3f7; }
+  #wrap { width: 1280px; margin: 0 auto; padding: 10px 0 14px; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 2px 4px 8px; }
+  header h1 { font-size: 26px; letter-spacing: 2px; color: #ffd23c; }
+  header h1 span { color: #7ec8f2; }
+  header p { font-size: 13px; color: #aebfce; }
+  #toolbar { display: flex; gap: 6px; padding: 8px; background: #2b3a48; border-radius: 10px; align-items: center; flex-wrap: wrap; }
+  #toolbar button { border: 2px solid #4a5d6e; background: #3a4c5d; color: #eef3f7; font: 700 13px system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+  #toolbar button:hover { background: #4a5f74; }
+  #toolbar button.active { background: #ffd23c; color: #1d2733; border-color: #ffd23c; }
+  #toolbar button.danger { background: #a93226; border-color: #d23b2e; }
+  #toolbar button.danger:hover { background: #c0392b; }
+  #toolbar .sep { width: 2px; height: 26px; background: #4a5d6e; margin: 0 4px; }
+  #hint { font-size: 12.5px; color: #b9c9d6; padding: 7px 10px 0; min-height: 26px; }
+  #stage { position: relative; margin-top: 6px; }
+  canvas { display: block; width: 1280px; height: 720px; border-radius: 10px; background: #7ec8f2; cursor: crosshair; }
+  #hud { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; }
+  .chip { background: rgba(20, 30, 40, 0.82); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; }
+  .chip b { color: #ffd23c; }
+  .chip .lbl { color: #aebfce; font-weight: 600; margin-right: 4px; }
+  #quake-wrap { position: absolute; top: 10px; right: 10px; width: 190px; background: rgba(20,30,40,0.82); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; }
+  #quake-bar { height: 8px; background: #3a4c5d; border-radius: 4px; margin-top: 5px; overflow: hidden; }
+  #quake-meter { height: 100%; width: 0%; background: #d23b2e; }
+  #banner { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: none; font-size: 30px; font-weight: 900; letter-spacing: 1px; padding: 18px 30px; border-radius: 12px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.45); }
+  #banner.show { display: block; }
+  #banner.good { background: #1f7a3a; color: #fff; }
+  #banner.bad { background: #a93226; color: #fff; }
+  footer { display: flex; justify-content: space-between; padding: 8px 4px 0; font-size: 12.5px; color: #8fa2b3; }
+  footer kbd { background: #2b3a48; border: 1px solid #4a5d6e; border-radius: 4px; padding: 1px 6px; color: #eef3f7; font: 700 11px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>QUAKE<span>WRIGHT</span></h1>
+    <p>Build a town of beams, blocks &amp; pins — then shake it and see what survives.</p>
+  </header>
+  <div id="toolbar">
+    <button data-tool="beam" class="active">🔨 Beam <span style="opacity:.6">1</span></button>
+    <button data-tool="block">🧱 Block <span style="opacity:.6">2</span></button>
+    <button data-tool="ball">🏀 Wrecking Ball <span style="opacity:.6">3</span></button>
+    <button data-tool="pin">📍 Pin <span style="opacity:.6">4</span></button>
+    <button data-tool="erase">🧽 Eraser <span style="opacity:.6">5</span></button>
+    <span class="sep"></span>
+    <button id="btn-quake" class="danger">🌋 QUAKE <span style="opacity:.7">Q</span></button>
+    <button id="btn-quake-big" class="danger">🌋🌋 MEGA QUAKE <span style="opacity:.7">E</span></button>
+    <button id="btn-wind">💨 Wind Gust <span style="opacity:.6">W</span></button>
+    <button id="btn-ball">⬇ Drop Ball</button>
+    <span class="sep"></span>
+    <button id="btn-reset">↺ Rebuild Town <span style="opacity:.6">R</span></button>
+  </div>
+  <div id="hint"></div>
+  <div id="stage">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <div id="hud">
+      <div class="chip"><span class="lbl">PARTS</span><b id="hud-parts">0</b></div>
+      <div class="chip"><span class="lbl">INTEGRITY</span><b id="hud-int">100%</b></div>
+      <div class="chip"><span class="lbl">TOP</span><b id="hud-height">0m</b></div>
+      <div class="chip"><span class="lbl">QUAKES</span><b id="hud-quakes">0</b></div>
+      <div class="chip"><span class="lbl">TOOL</span><b id="hud-tool">BEAM</b></div>
+    </div>
+    <div id="quake-wrap">🌋 QUAKE<div id="quake-bar"><div id="quake-meter"></div></div></div>
+    <div id="banner"></div>
+  </div>
+  <footer>
+    <span><kbd>1–5</kbd> tools &nbsp; <kbd>Q</kbd> quake &nbsp; <kbd>E</kbd> mega quake &nbsp; <kbd>W</kbd> wind &nbsp; <kbd>Shift</kbd>+drag steel beam &nbsp; <kbd>Space</kbd> pause</span>
+    <span>Goal: keep 70% of your structure intact through the quake.</span>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
